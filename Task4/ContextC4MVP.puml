@@ -1,0 +1,29 @@
+@startuml MVPRate Context
+!include <C4/C4_Context>
+ 
+ LAYOUT_TOP_DOWN()
+
+ title MVP Сервис актуализации ставок call-центра
+
+ Person(client, "Клиент", "Использует сервисы Банка")
+ Person_Ext(partnerOperator, "Оператор call центра партнера", "Уточняет данные по запросам клиентов по телефону")
+ Person(bankOperator, "Оператор call центра банка", "Уточняет данные по запросам клиентов по телефону")
+
+ System(deposit, "Сервис депозитов", "Сервис для работы с депозитами")
+ System(callcenter, "Сallcenter", "Система call-центра банка")
+ System_Ext(partnerCenter, "Сallcenter партнера", "Система call-центра партнера")
+
+ Rel(client, bankOperator, "Voice call", "Запрос информации по актуальным ставкам")
+ Rel(client, partnerOperator, "Voice call", "Запрос информации по актуальным ставкам")
+ Rel(deposit, callcenter, "REST API", "Обновление информации по актуальным ставкам")
+ Rel(deposit, partnerCenter, "SFTP", "Передача CSV файла с  информацией по актуальным ставкам")
+ Rel(bankOperator, callcenter, "Web interface", "Запрос информации по актуальным ставкам")
+ Rel(partnerOperator, partnerCenter, "Web interface", "Запрос информации по актуальным ставкам")
+
+ client -[hidden]--> bankOperator
+ bankOperator -[hidden] partnerOperator
+ partnerOperator -[hidden]--> callcenter
+ callcenter -[hidden] partnerCenter
+ partnerCenter -[hidden]--> deposit
+
+@enduml

@@ -1,0 +1,36 @@
+@startuml MVPRate Container
+!include <C4/C4_Container>
+
+title MVP Сервис актуализации ставок call-центра
+
+Person(client, "Клиент", "Использует сервисы Банка")
+Person_Ext(partnerOperator, "Оператор call центра партнера", "Уточняет данные по запросам клиентов по телефону")
+Person(bankOperator, "Оператор call центра банка", "Уточняет данные по запросам клиентов по телефону")
+
+System_Boundary(callcenter, "Система call-центра банка") {
+  Container(callcenter_app, "CRM Call-центра", "Java Spring Boot" )
+  ContainerDb(callcenter_db, "DB Call-центра", PostgreSQL)
+  Rel(callcenter_app, callcenter_db, "", "SQL")
+}
+
+Container_Ext(partner_app, "Система call-центра партнера")
+
+System_Boundary(deposit, "Сервис депозитов") {
+   Container(deposit_app, "Приложение Сервиса депозитов", "C#, ASP.NET Core")
+   Container(deposit_file, "Файловый экспортер", "C#, ASP.NET Core")
+   ContainerDb(deposit_db, "База данных Сервиса депозитов", "MS SQL")
+
+   Rel(deposit_app, deposit_db, "", "SQL")
+   Rel(deposit_file, deposit_app, "Запрос данные на выгрузку ставок", "API")
+}
+
+ Rel(client, bankOperator, "Voice call", "Запрос информации по актуальным ставкам")
+ Rel(client, partnerOperator, "Voice call", "Запрос информации по актуальным ставкам")
+ Rel(bankOperator, callcenter, "Web interface", "Запрос информации по актуальным ставкам")
+ Rel(partnerOperator, partner_app, "Web interface", "Запрос информации по актуальным ставкам")
+ Rel(deposit_app, callcenter_app, "REST API", "Обновление информации по актуальным ставкам")
+ Rel(deposit_file, partner_app, "SFTP", "Передача CSV файла с  информацией по актуальным ставкам")
+
+ partner_app -[hidden]--> deposit
+ 
+@enduml
