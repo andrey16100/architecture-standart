@@ -1,0 +1,73 @@
+@startuml
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+
+!unquoted procedure ContainerDb($alias, $label, $techn="", $descr="", $sprite="", $tags="", $link="")
+  $getElementLine("database", "container", $alias, $label, $techn, $descr, $sprite, $tags, $link)
+!endprocedure
+
+!unquoted procedure ContainerQueue($alias, $label, $techn="", $descr="", $sprite="", $tags="", $link="")
+  $getElementLine("queue", "container", $alias, $label, $techn, $descr, $sprite, $tags, $link)
+!endprocedure
+
+Person(client, "Клиент", "Использует сервисы Банка")
+Person(backManager, "Сотрудник back-office", "Подтверждает заявки на открытие депозитов")
+Person(callOperator, "Оператор call центра", "Уточняет данные по заявкам клиентов по телефону")
+
+System(callcenter, "Сallcenter", "Система call-центра")
+System(site, "Сайт банка", "React.js, PHP")
+System_Ext(smsgate, "SMS шлюз", "Система отправки CMC телеком оператора")
+
+System_Boundary(ibank, "Интернет-Банк") {
+    Container(ibank_web, "Веб-интерфейс", "HTML, CSS, JavaScript")
+    Container(ibank_app, "Серверная часть интернет-банка", "ASP.NET MVC 4.5, .NET Framework 4.5")
+    ContainerDb(ibank_db, "База данных интернет-банка", "MS SQL")
+}
+
+System_Boundary(deposit, "Сервис депозитов") {
+   Container(deposit_app, "Приложение Сервиса депозитов", "C#, ASP.NET Core")
+   ContainerDb(deposit_db, "База данных Сервиса депозитов", "MS SQL")
+}
+
+System_Boundary(abc, "Автоматизированная банковская система") {
+    Container(abc_app, "Приложение", "Delphi")
+    ContainerDb(abc_db, "База данных АБС", "Oracle")
+}
+
+ContainerQueue(queue, "Шина данных", "Kafka")
+
+callOperator -[hidden] client
+callcenter -[hidden] site
+site -[hidden] ibank
+smsgate -[hidden]--> deposit
+deposit -[hidden] backManager
+deposit -[hidden]--> abc
+
+Rel(callOperator, callcenter, "Уточняет данные по заявкам клиентов по телефону","")
+Rel(client, ibank_web, "Просмотр ставок, заявка на депозит", "https")
+Rel(client, site, "Просмотр ставок, заявка на депозит", "https")
+
+Rel(site, callcenter, "Заявка на депозит", "API")
+Rel(site, deposit_app, "Просмотр ставок", "API")
+
+Rel(ibank_web, ibank_app, "", "API")
+Rel(ibank_app, ibank_db, "", "SQL")
+Rel(ibank_app, smsgate, "Информирует об открытии депозита/Запрос подтверждения по SMS", "SMPP")
+Rel(ibank_app, deposit_app, "Просмотр ставок", "API")
+
+Rel(smsgate, client, "CMC об открытии депозита/Код подтверждения", "SMS")
+
+Rel(deposit_app, deposit_db, "", "SQL")
+
+Rel(deposit_app, abc_app, "Команда на создание депозита/загрузка статистики", "SQL")
+Rel(backManager, deposit_app, "Подтверждение условий депозита", "https")
+
+Rel(abc_app, abc_db, "", "SQL")
+
+Rel(callcenter, queue, "Заявка на депозит", "TCP")
+Rel(ibank_app, queue, "Заявка на депозит", "TCP")
+Rel(deposit_app, queue, "Заявки на депозит", "TCP")
+
+
+@enduml

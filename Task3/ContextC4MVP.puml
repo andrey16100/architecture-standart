@@ -1,0 +1,30 @@
+@startuml MVPDeposit Context
+!include <C4/C4_Context>
+
+title MVP Сервиса депозитов
+
+Person(client, "Клиент", "Использует сервисы Банка")
+Person(backManager, "Сотрудник back-office", "Подтверждает заявки на открытие депозитов")
+Person(callOperator, "Оператор call центра", "Уточняет данные по заявкам клиентов по телефону")
+
+System(site, "Сайт", "Сайт банка")
+System(ibank, "Интернет-Банк", "Система Интернет-Банк")
+System(abc, "АБС", "Автоматизированная банковская система")
+System(callcenter, "Сallcenter", "Система call-центра")
+System(deposit, "Сервис депозитов", "Сервис для работы с депозитами")
+
+System_Ext(smsgate, "SMS шлюз", "Система отправки CMC телеком оператора")
+
+Rel(client, site, "https", "Просмотр ставок, заявка на депозит")
+Rel(client, ibank, "API", "Просмотр ставок, заявка на депозит")
+Rel(deposit, abc, "API", "Получения статистики для расчета ставок/Открытие депозита клиенту")
+Rel(ibank, deposit, "API", "Информация о ставоках/Заявка на открытие депозита")
+Rel(callcenter, deposit, "API", "Заявка на открытие депозита")
+Rel(site, deposit, "API", "Информация о ставоках")
+Rel(site, callcenter, "API", "Создание заявок на депозит")
+Rel(backManager, deposit, "API", "Подтверждает заявки на депозит")
+Rel(ibank, smsgate, "API", "Информирует об открытии депозита/Запрос подтверждения по SMS")
+Rel(smsgate, client, "SMS", "Иноформирует об открытии депозита/Код подтверждения")
+Rel(callOperator, callcenter, "API", "Получает Информацио по заявкам/Уточняет данные заявки")
+
+@enduml
